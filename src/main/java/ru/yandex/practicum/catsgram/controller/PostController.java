@@ -1,5 +1,6 @@
 package ru.yandex.practicum.catsgram.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.catsgram.exception.ConditionsNotMetException;
 import ru.yandex.practicum.catsgram.exception.NotFoundException;
@@ -22,11 +23,8 @@ public class PostController {
     }
 
     @PostMapping
-    public Post create(@RequestBody Post post) {
-        // проверяем выполнение необходимых условий
-        if (post.getDescription() == null || post.getDescription().isBlank()) {
-            throw new ConditionsNotMetException("Описание не может быть пустым");
-        }
+    public Post create(@Valid @RequestBody Post post) {
+
         // формируем дополнительные данные
         post.setId(getNextId());
         post.setPostDate(Instant.now());
@@ -36,16 +34,14 @@ public class PostController {
     }
 
     @PutMapping
-    public Post update(@RequestBody Post newPost) {
+    public Post update(@Valid @RequestBody Post newPost) {
         // проверяем необходимые условия
         if (newPost.getId() == null) {
             throw new ConditionsNotMetException("Id должен быть указан");
         }
         if (posts.containsKey(newPost.getId())) {
             Post oldPost = posts.get(newPost.getId());
-            if (newPost.getDescription() == null || newPost.getDescription().isBlank()) {
-                throw new ConditionsNotMetException("Описание не может быть пустым");
-            }
+
             // если публикация найдена и все условия соблюдены, обновляем её содержимое
             oldPost.setDescription(newPost.getDescription());
             return oldPost;
